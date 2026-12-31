@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Algeria Drive 3D</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#8bc9ed;font-family:Arial}
+canvas{display:block;touch-action:none}
+
+#hud{
+ position:fixed;top:12px;left:50%;
+ transform:translateX(-50%);
+ z-index:5;background:#101820dd;color:white;
+ padding:11px 16px;border-radius:14px;
+ font-weight:bold;white-space:nowrap;
+ border:1px solid #ffffff44;
+}
+
+.controls{
+ position:fixed;bottom:18px;left:0;right:0;
+ z-index:5;display:flex;justify-content:space-between;
+ padding:0 14px;direction:ltr;
+}
+.controls div{display:flex;gap:9px}
+
+button{
+ width:62px;height:62px;
+ border:2px solid #ffffff99;border-radius:18px;
+ background:#101820dd;color:white;
+ font-size:25px;font-weight:bold;
+ touch-action:none;
+}
+
+#gas{background:#168a50dd}
+#brake{background:#bd3030dd}
+
+#cameraBtn{
+ position:fixed;top:68px;right:15px;
+ z-index:8;width:58px;height:58px;
+ border-radius:50%;
+ display:flex;align-items:center;justify-content:center;
+ padding:0;background:rgba(15,30,48,.82);
+ border:2px solid #42b879;
+ box-shadow:0 4px 14px #0007;
+}
+#cameraBtn:active{transform:scale(.9);background:#2875a9}
+
+#cameraLabel{
+ position:fixed;top:132px;right:12px;
+ z-index:8;background:#101820cc;color:white;
+ padding:6px 10px;border-radius:9px;
+ font-size:11px;white-space:nowrap;
+}
+</style>
+</head>
+<body>
+
+<div id="hud">🇩🇿 ALGERIA DRIVE 3D</div>
+
+<button id="cameraBtn" aria-label="تغيير الكاميرا">
+<svg viewBox="0 0 24 24" width="29" height="29"
+fill="none" stroke="white" stroke-width="2"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
+<circle cx="12" cy="13" r="4"/>
+</svg>
+</button>
+<div id="cameraLabel">كاميرا خلف السيارة</div>
+
+<div class="controls">
+ <div>
+  <button id="left">◀</button>
+  <button id="right">▶</button>
+ </div>
+ <div>
+  <button id="brake">■</button>
+  <button id="gas">▲</button>
+ </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91cbed);
+scene.fog=new THREE.Fog(0x91cbed,100,310);
+
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+document.body.prepend(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x75806a,2));
+
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(-30,50,25);
+sun.castShadow=true;
+scene.add(sun);
+
+const mat=c=>new THREE.MeshStandardMaterial({color:c});
+
+function box(w,h,d,c,x,y,z,parent=scene){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+ m.position.set(x,y,z);
+ m.castShadow=true;
+ m.receiveShadow=true;
+ parent.add(m);
+ return m;
+}
+
+// الأرض
+box(180,.3,500,0x82996b,0,-.5,-180);
+
+// طريق الذهاب على اليمين
+box(15,.16,420,0x30343a,9,0,-180);
+
+// طريق الإياب على اليسار
+box(15,.16,420,0x30343a,-9,0,-180);
+
+// الأرصفة الخارجية
+box(1.5,.25,420,0xc0c0bb,17,.02,-180);
+box(1.5,.25,420,0xc0c0bb,-17,.02,-180);
+
+// الرصيف الوسطي
+box(2,.48,420,0xc4c3bc,0,.16,-180);
+box(2.15,.12,420,0x777b77,0,.44,-180);
+
+// حواف الطريق
+for(const x of [1.2,16.4,-1.2,-16.4]){
+ box(.14,.04,420,0xf4f0df,x,.12,-180);
+}
+
+// خطوط المسارات
+const dashes=[];
+for(let z=18;z>-410;z-=13){
+ for(const x of [5,13,-5,-13]){
+  dashes.push(box(.13,.035,5,0xf3efdf,x,.12,z));
+ }
+}
+
+// أعمدة الإنارة
+const lamps=[];
+for(let z=10;z>-400;z-=24){
+ const pole=box(.17,5.4,.17,0x454b50,0,2.8,z);
+ const arm=box(1.5,.14,.16,0x454b50,.55,5.3,z);
+ const light=box(.65,.16,.4,0xffe8a1,.95,5.25,z);
+ lamps.push({pole,arm,light});
+}
+
+// الأشجار
+const trees=[];
+for(let z=15;z>-410;z-=18){
+ for(const x of [-20,20]){
+  const trunk=box(.35,2,.35,0x79502d,x,1,z);
+  const crown=new THREE.Mesh(
+   new THREE.SphereGeometry(1.5,10,9),mat(0x287a3b));
+  crown.position.set(x,3,z);
+  scene.add(crown);
+  trees.push({trunk,crown});
+ }
+}
+
+// المباني والمحلات
+const buildings=[];
+const wallColors=[0xe1d0b2,0xd8d4c7,0xc7b69b,0xf0e4d1,0xb8c7c4];
+
+for(let z=-390;z<25;z+=22){
+ for(const side of [-1,1]){
+  const w=6+Math.random()*5;
+  const h=8+Math.random()*12;
+  const d=8+Math.random()*5;
+  const x=side*(25+Math.random()*3);
+  const color=wallColors[Math.floor(Math.random()*wallColors.length)];
+  const building=box(w,h,d,color,x,h/2,z);
+  buildings.push({building});
+
+  for(let yy=2;yy<h-1;yy+=2.8){
+   for(let xx=-w/2+1;xx<w/2;xx+=2){
+    box(.85,1.1,.09,0x527b91,x+xx,yy,z+d/2+.06);
+   }
+  }
+
+  if(Math.random()>.4){
+   box(w*.75,.8,.12,0x286c83,x,.65,z+d/2+.12);
+   box(w*.65,.12,.14,0xf0c64c,x,1.2,z+d/2+.15);
+  }
+ }
+}
+
+// إنشاء السيارات
+function makeCar(color){
+ const g=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.BoxGeometry(2,.65,4.2),mat(color));
+ body.position.y=.75;
+ g.add(body);
+
+ const cabin=new THREE.Mesh(
+  new THREE.BoxGeometry(1.7,.8,2),mat(0x183447));
+ cabin.position.set(0,1.42,-.1);
+ g.add(cabin);
+
+ const hood=new THREE.Mesh(
+  new THREE.BoxGeometry(1.85,.13,1),mat(color));
+ hood.position.set(0,1.08,-1.5);
+ g.add(hood);
+
+ for(const x of [-1.04,1.04]){
+  for(const z of [-1.35,1.35]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.39,.39,.22,16),
+    mat(0x101010));
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.4,z);
+   g.add(wheel);
+  }
+ }
+
+ for(const x of [-.68,.68]){
+  const lamp=new THREE.Mesh(
+   new THREE.BoxGeometry(.42,.17,.07),mat(0xf8f3d5));
+  lamp.position.set(x,.8,-2.12);
+  g.add(lamp);
+ }
+ return g;
+}
+
+// سيارة اللاعب في طريق اليمين
+const car=makeCar(0x183b70);
+scene.add(car);
+car.position.set(9,0,7);
+car.rotation.y=0;
+
+// سيارات الطريق المقابل على اليسار
+const traffic=[];
+const carColors=[0xe7e7e7,0xc92c27,0x222b38,0xd6b33b,0x287a57];
+
+function addTraffic(x,z){
+ const c=makeCar(carColors[Math.floor(Math.random()*carColors.length)]);
+ c.position.set(x,0,z);
+ c.rotation.y=Math.PI;
+ scene.add(c);
+ traffic.push({car:c,speed:12+Math.random()*8});
+}
+
+for(let i=0;i<12;i++){
+ addTraffic(i%2===0?-5:-13,-35-i*32);
+}
+
+// سيارات تسير في نفس اتجاه اللاعب
+const sameDirection=[];
+for(let i=0;i<5;i++){
+ const c=makeCar(carColors[i%carColors.length]);
+ c.position.set(i%2===0?5:13,0,-65-i*65);
+ scene.add(c);
+ sameDirection.push({car:c,speed:10+Math.random()*8});
+}
+
+// التحكم
+const pressed={left:false,right:false};
+let gas=false,brake=false,speed=0,steer=0;
+
+function bind(id,down,up){
+ const b=document.getElementById(id);
+ b.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  b.setPointerCapture(e.pointerId);
+  down();
+ });
+ for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+  b.addEventListener(ev,e=>{
+   e.preventDefault();
+   up();
+  });
+ }
+}
+
+bind('left',()=>pressed.left=true,()=>pressed.left=false);
+bind('right',()=>pressed.right=true,()=>pressed.right=false);
+bind('gas',()=>gas=true,()=>gas=false);
+bind('brake',()=>brake=true,()=>brake=false);
+
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft')pressed.left=true;
+ if(e.key==='ArrowRight')pressed.right=true;
+ if(e.key==='ArrowUp')gas=true;
+ if(e.key==='ArrowDown')brake=true;
+});
+window.addEventListener('keyup',e=>{
+ if(e.key==='ArrowLeft')pressed.left=false;
+ if(e.key==='ArrowRight')pressed.right=false;
+ if(e.key==='ArrowUp')gas=false;
+ if(e.key==='ArrowDown')brake=false;
+});
+
+// تبديل الكاميرات
+let cameraMode=0;
+const cameraNames=[
+ 'كاميرا خلف السيارة',
+ 'كاميرا داخل السيارة',
+ 'كاميرا خلفية قريبة'
+];
+
+document.getElementById('cameraBtn').onclick=()=>{
+ cameraMode=(cameraMode+1)%3;
+ document.getElementById('cameraLabel').textContent=cameraNames[cameraMode];
+};
+
+// تحديث اللعبة
+let last=performance.now();
+
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.04);
+ last=now;
+
+ if(gas)speed=Math.min(speed+13*dt,38);
+ else speed=Math.max(speed-4*dt,0);
+ if(brake)speed=Math.max(speed-24*dt,0);
+
+ const target=(pressed.right?1:0)-(pressed.left?1:0);
+ steer+=(target-steer)*Math.min(1,dt*7);
+
+ car.position.x=THREE.MathUtils.clamp(
+  car.position.x+steer*speed*.045*dt,3,15);
+ car.rotation.y=-steer*.12;
+
+ for(const t of traffic){
+  t.car.position.z+=(speed*.7+t.speed)*dt;
+  if(t.car.position.z>25){
+   t.car.position.z=-400-Math.random()*30;
+  }
+ }
+
+ for(const t of sameDirection){
+  t.car.position.z+=(speed-t.speed)*dt;
+  if(t.car.position.z>25)t.car.position.z=-400-Math.random()*30;
+  if(t.car.position.z<-420)t.car.position.z=15+Math.random()*20;
+ }
+
+ const move=speed*dt;
+
+ for(const b of buildings){
+  b.building.position.z+=move;
+  if(b.building.position.z>25)b.building.position.z-=420;
+ }
+
+ for(const t of trees){
+  t.trunk.position.z+=move;
+  t.crown.position.z+=move;
+  if(t.trunk.position.z>25){
+   t.trunk.position.z-=420;
+   t.crown.position.z-=420;
+  }
+ }
+
+ for(const l of lamps){
+  l.pole.position.z+=move;
+  l.arm.position.z+=move;
+  l.light.position.z+=move;
+  if(l.pole.position.z>25){
+   l.pole.position.z-=420;
+   l.arm.position.z-=420;
+   l.light.position.z-=420;
+  }
+ }
+
+ for(const d of dashes){
+  d.position.z+=move;
+  if(d.position.z>25)d.position.z-=420;
+ }
+
+ // أوضاع الكاميرا
+ if(cameraMode===0){
+  // خلف السيارة مباشرة
+  camera.position.set(car.position.x,3.8,12);
+  camera.lookAt(car.position.x,1,-12);
+ }
+ else if(cameraMode===1){
+  // داخل السيارة
+  camera.position.set(car.position.x,1.85,5.1);
+  camera.lookAt(car.position.x,1.8,-35);
+ }
+ else{
+  // خلفية قريبة
+  camera.position.set(car.position.x,2.5,9.5);
+  camera.lookAt(car.position.x,1,-12);
+ }
+
+ renderer.render(scene,camera);
+}
+
+requestAnimationFrame(animate);
+
+window.addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
