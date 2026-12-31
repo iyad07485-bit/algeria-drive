@@ -3,98 +3,239 @@
 <html lang="ar">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Algeria Drive 3D</title>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+ }
+}
+</script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#8bc9ed;font-family:Arial}
+body{margin:0;overflow:hidden;background:#101820;font-family:Arial,sans-serif;color:white}
 canvas{display:block;touch-action:none}
+
+#menu{
+ position:fixed;inset:0;z-index:20;overflow-y:auto;
+ background:linear-gradient(145deg,#071923f2,#102b38ee);
+ padding:20px 16px 30px;
+}
+.logo{text-align:center;font-size:26px;font-weight:bold;margin:10px 0 5px}
+.subtitle{text-align:center;color:#9bb9c5;margin-bottom:20px}
+.panel{
+ max-width:520px;margin:auto;background:#ffffff12;
+ border:1px solid #ffffff25;border-radius:18px;padding:17px;
+}
+label{display:block;margin:13px 0 7px;font-weight:bold;color:#d9edf4}
+select,input{
+ width:100%;height:47px;border-radius:11px;
+ border:1px solid #ffffff35;background:#182e3b;color:white;
+ padding:0 12px;font-size:16px;outline:none;
+}
+input[type=color]{padding:4px;height:48px}
+.car-preview{
+ width:100%;height:145px;object-fit:contain;
+ background:linear-gradient(120deg,#203d4c,#0b1820);
+ border-radius:13px;margin-top:12px;
+}
+.plate{
+ margin:13px auto 3px;background:#fff;color:#111;
+ border:3px solid #151515;border-radius:6px;
+ padding:7px 13px;width:fit-content;min-width:190px;
+ font-weight:bold;font-size:20px;letter-spacing:2px;
+ direction:ltr;text-align:center;
+}
+#start{
+ width:100%;height:54px;border:0;border-radius:13px;
+ background:linear-gradient(90deg,#159b5b,#28c77b);
+ color:white;font-size:20px;font-weight:bold;margin-top:20px;
+}
+#start:disabled{opacity:.5}
+#menuStatus{text-align:center;color:#ffd27d;margin-top:12px;min-height:20px}
 #hud{
- position:fixed;top:12px;left:50%;transform:translateX(-50%);
+ position:fixed;top:10px;left:50%;transform:translateX(-50%);
  z-index:5;background:#101820dd;color:white;
- padding:10px 15px;border-radius:14px;font-weight:bold;
- white-space:nowrap;border:1px solid #ffffff44;text-align:center;
+ padding:9px 13px;border-radius:13px;border:1px solid #ffffff44;
+ font-weight:bold;text-align:center;white-space:nowrap;font-size:13px;
 }
-#speed{font-size:13px;color:#7fffb0;margin-top:5px}
+#speed{color:#7fffb0;margin-top:4px}
+#locationHud{
+ position:fixed;top:75px;left:10px;z-index:5;
+ background:#101820cc;padding:8px 10px;border-radius:9px;
+ font-size:12px;max-width:65%;
+}
 .controls{
- position:fixed;bottom:18px;left:0;right:0;z-index:5;
- display:flex;justify-content:space-between;padding:0 14px;direction:ltr;
+ position:fixed;bottom:16px;left:0;right:0;z-index:5;
+ display:flex;justify-content:space-between;padding:0 13px;direction:ltr;
 }
-.controls div{display:flex;gap:9px}
-button{
- width:62px;height:62px;border:2px solid #ffffff99;
- border-radius:18px;background:#101820dd;color:white;
- font-size:25px;font-weight:bold;touch-action:none;
+.controls div{display:flex;gap:8px}
+button.control{
+ width:60px;height:60px;border:2px solid #ffffff99;
+ border-radius:17px;background:#101820dd;color:white;
+ font-size:24px;font-weight:bold;touch-action:none;
 }
 #gas{background:#168a50dd}
 #brake{background:#bd3030dd}
 #cameraBtn{
- position:fixed;top:68px;right:15px;z-index:8;
- width:58px;height:58px;border-radius:50%;
+ position:fixed;top:12px;right:12px;z-index:8;
+ width:53px;height:53px;border-radius:50%;
+ background:#102c40dd;border:2px solid #42b879;
  display:flex;align-items:center;justify-content:center;
- padding:0;background:#0f1e48dd;border:2px solid #42b879;
- box-shadow:0 4px 14px #0007;
 }
-#cameraBtn:active{transform:scale(.9)}
 #cameraLabel{
- position:fixed;top:132px;right:12px;z-index:8;
- background:#101820cc;color:white;padding:6px 10px;
- border-radius:9px;font-size:11px;white-space:nowrap;
+ position:fixed;top:69px;right:9px;z-index:8;
+ background:#101820dd;padding:5px 8px;border-radius:8px;font-size:11px;
 }
 #message{
- position:fixed;top:175px;left:50%;transform:translateX(-50%);
- z-index:7;color:white;background:#a52626dd;
- padding:9px 15px;border-radius:10px;display:none;
- font-weight:bold;white-space:nowrap;
+ position:fixed;top:125px;left:50%;transform:translateX(-50%);
+ z-index:9;background:#b72e2edd;padding:9px 13px;
+ border-radius:10px;display:none;white-space:nowrap;
 }
 #loading{
- position:fixed;inset:0;z-index:20;background:#101820;
- color:white;display:flex;align-items:center;justify-content:center;
+ position:fixed;inset:0;z-index:30;background:#101820ee;
+ display:none;align-items:center;justify-content:center;
  flex-direction:column;gap:12px;text-align:center;
 }
-#loading small{color:#a9c2d3}
 </style>
 </head>
+
 <body>
 
+<!-- الشاشة الرئيسية -->
+<div id="menu">
+ <div class="logo">🇩🇿 ALGERIA DRIVE 3D</div>
+ <div class="subtitle">اختر سيارتك وجهّز رحلتك في الجزائر</div>
+
+ <div class="panel">
+
+  <label>🚘 اختر السيارة</label>
+  <select id="carChoice">
+   <option value="peugeot">Peugeot 206 - 2000</option>
+   <option value="audi">Audi RS5 Avant - 2027</option>
+  </select>
+
+  <img id="carPreview" class="car-preview"
+   src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700"
+   alt="معاينة السيارة">
+
+  <label>🎨 اختر لون السيارة</label>
+  <select id="colorChoice">
+   <option value="#e51d2a">أحمر</option>
+   <option value="#ffffff">أبيض</option>
+   <option value="#111111">أسود</option>
+   <option value="#164eaa">أزرق</option>
+   <option value="#d6b52b">أصفر</option>
+   <option value="#777777">رمادي</option>
+   <option value="#16834b">أخضر</option>
+   <option value="#ef7624">برتقالي</option>
+  </select>
+  <input id="customColor" type="color" value="#e51d2a" aria-label="لون مخصص">
+
+  <label>📍 اختر الولاية</label>
+  <select id="wilaya"></select>
+
+  <label>🏙️ اختر المنطقة أو المدينة</label>
+  <input id="area" type="text" placeholder="مثلاً: باب الزوار، وسط المدينة...">
+
+  <label>🔢 لوحة الترقيم الجزائرية</label>
+  <div class="plate" id="plate">00000 | 000 | 16</div>
+
+  <button id="start">ابدأ اللعب 🚗</button>
+  <div id="menuStatus"></div>
+ </div>
+</div>
+
 <div id="loading">
- <div style="font-size:27px">🇩🇿 ALGERIA DRIVE 3D</div>
- <div>جاري تحميل سيارة Audi...</div>
- <small>يرجى الانتظار</small>
+ <div style="font-size:25px">🇩🇿 ALGERIA DRIVE 3D</div>
+ <div id="loadingText">جاري تحميل السيارة...</div>
 </div>
 
-<div id="hud">
+<div id="hud" style="display:none">
  🇩🇿 ALGERIA DRIVE 3D
- <div id="speed">السرعة: 0 كم/س</div>
+ <div id="speed">0 كم/س</div>
 </div>
+<div id="locationHud" style="display:none"></div>
+<div id="message">تصادم! خفّف السرعة</div>
 
-<div id="message">تصادم! اضغط على الفرامل</div>
-
-<button id="cameraBtn" aria-label="تغيير الكاميرا">
-<svg viewBox="0 0 24 24" width="29" height="29"
+<button id="cameraBtn" style="display:none" aria-label="تغيير الكاميرا">
+<svg viewBox="0 0 24 24" width="28" height="28"
 fill="none" stroke="white" stroke-width="2"
 stroke-linecap="round" stroke-linejoin="round">
 <path d="M14 4H10L8 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
 <circle cx="12" cy="13" r="4"/>
 </svg>
 </button>
-<div id="cameraLabel">كاميرا خلف السيارة</div>
+<div id="cameraLabel" style="display:none">كاميرا خلف السيارة</div>
 
-<div class="controls">
+<div class="controls" id="controls" style="display:none">
  <div>
-  <button id="left">◀</button>
-  <button id="right">▶</button>
+  <button class="control" id="left">◀</button>
+  <button class="control" id="right">▶</button>
  </div>
  <div>
-  <button id="brake">■</button>
-  <button id="gas">▲</button>
+  <button class="control" id="brake">■</button>
+  <button class="control" id="gas">▲</button>
  </div>
 </div>
 
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
+// الولايات الجزائرية
+const wilayas=[
+["01","أدرار"],["02","الشلف"],["03","الأغواط"],["04","أم البواقي"],
+["05","باتنة"],["06","بجاية"],["07","بسكرة"],["08","بشار"],
+["09","البليدة"],["10","البويرة"],["11","تمنراست"],["12","تبسة"],
+["13","تلمسان"],["14","تيارت"],["15","تيزي وزو"],["16","الجزائر"],
+["17","الجلفة"],["18","جيجل"],["19","سطيف"],["20","سعيدة"],
+["21","سكيكدة"],["22","سيدي بلعباس"],["23","عنابة"],["24","قالمة"],
+["25","قسنطينة"],["26","المدية"],["27","مستغانم"],["28","المسيلة"],
+["29","معسكر"],["30","ورقلة"],["31","وهران"],["32","البيض"],
+["33","إليزي"],["34","برج بوعريريج"],["35","بومرداس"],["36","الطارف"],
+["37","تندوف"],["38","تيسمسيلت"],["39","الوادي"],["40","خنشلة"],
+["41","سوق أهراس"],["42","تيبازة"],["43","ميلة"],["44","عين الدفلى"],
+["45","النعامة"],["46","عين تموشنت"],["47","غرداية"],["48","غليزان"],
+["49","تيميمون"],["50","برج باجي مختار"],["51","أولاد جلال"],
+["52","بني عباس"],["53","عين صالح"],["54","عين قزام"],
+["55","تقرت"],["56","جانت"],["57","المغير"],["58","المنيعة"]
+];
+
+const wilayaSelect=document.getElementById('wilaya');
+wilayas.forEach(w=>{
+ const option=document.createElement('option');
+ option.value=w[0];option.textContent=w[0]+' - '+w[1];
+ wilayaSelect.appendChild(option);
+});
+
+function updatePlate(){
+ const code=wilayaSelect.value;
+ document.getElementById('plate').textContent=
+  '00000 | 000 | '+code;
+}
+wilayaSelect.addEventListener('change',updatePlate);
+updatePlate();
+
+document.getElementById('customColor').addEventListener('input',e=>{
+ document.getElementById('colorChoice').value='';
+});
+document.getElementById('colorChoice').addEventListener('change',e=>{
+ document.getElementById('customColor').value=e.target.value;
+});
+
+const previewImages={
+ peugeot:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700',
+ audi:'https://images.unsplash.com/photo-1614200187524-dc4b892acf16?w=700'
+};
+document.getElementById('carChoice').addEventListener('change',e=>{
+ document.getElementById('carPreview').src=previewImages[e.target.value];
+});
+
+// المشهد ثلاثي الأبعاد
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x91cbed);
 scene.fog=new THREE.Fog(0x91cbed,100,330);
@@ -109,60 +250,44 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.prepend(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xffffff,0x75806a,2));
-
-const sun=new THREE.DirectionalLight(0xffffff,2.2);
+const sun=new THREE.DirectionalLight(0xffffff,2);
 sun.position.set(-30,55,25);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-function material(color,roughness=.8){
- return new THREE.MeshStandardMaterial({color,roughness});
-}
-const materials={
- road:material(0x30343a),grass:material(0x82996b),
- sidewalk:material(0xc0c0bb),middle:material(0xc4c3bc),
- white:material(0xf4f0df),pole:material(0x454b50),
- wood:material(0x79502d),leaf:material(0x287a3b)
-};
-
-function box(w,h,d,mat,x,y,z,parent=scene){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- m.position.set(x,y,z);
- m.castShadow=true;m.receiveShadow=true;
- parent.add(m);
- return m;
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.85})}
+function box(w,h,d,c,x,y,z,parent=scene){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+ m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+ parent.add(m);return m;
 }
 
-// الأرض والطرق
-box(180,.3,500,materials.grass,0,-.5,-180);
-box(15,.16,420,materials.road,9,0,-180);
-box(15,.16,420,materials.road,-9,0,-180);
+// الطريق
+box(180,.3,500,0x82996b,0,-.5,-180);
+box(15,.16,420,0x30343a,9,0,-180);
+box(15,.16,420,0x30343a,-9,0,-180);
+box(1.5,.25,420,0xc0c0bb,17,.02,-180);
+box(1.5,.25,420,0xc0c0bb,-17,.02,-180);
+box(2,.48,420,0xc4c3bc,0,.16,-180);
+box(2.15,.12,420,0x777b77,0,.44,-180);
 
-box(1.5,.25,420,materials.sidewalk,17,.02,-180);
-box(1.5,.25,420,materials.sidewalk,-17,.02,-180);
-box(2,.48,420,materials.middle,0,.16,-180);
-box(2.15,.12,420,material(0x777b77),0,.44,-180);
+for(const x of [1.2,16.4,-1.2,-16.4])
+ box(.14,.04,420,0xf4f0df,x,.12,-180);
 
-for(const x of [1.2,16.4,-1.2,-16.4]){
- box(.14,.04,420,materials.white,x,.12,-180);
-}
-
-// خطوط الطريق المتحركة
 const dashes=[];
 for(let z=18;z>-410;z-=13){
- for(const x of [5,13,-5,-13]){
-  dashes.push(box(.13,.035,5,materials.white,x,.12,z));
- }
+ for(const x of [5,13,-5,-13])
+  dashes.push(box(.13,.035,5,0xf3efdf,x,.12,z));
 }
 
-// أعمدة الإنارة: كل الأجزاء داخل مجموعة واحدة
+// الإنارة
 const lamps=[];
 for(let z=10;z>-400;z-=24){
  const g=new THREE.Group();
- box(.17,5.4,.17,materials.pole,0,2.8,0,g);
- box(1.5,.14,.16,materials.pole,.55,5.3,0,g);
- box(.65,.16,.4,material(0xffe8a1),.95,5.25,0,g);
+ box(.17,5.4,.17,0x454b50,0,2.8,0,g);
+ box(1.5,.14,.16,0x454b50,.55,5.3,0,g);
+ box(.65,.16,.4,0xffe8a1,.95,5.25,0,g);
  g.position.z=z;scene.add(g);lamps.push(g);
 }
 
@@ -171,163 +296,207 @@ const trees=[];
 for(let z=15;z>-410;z-=18){
  for(const x of [-20,20]){
   const g=new THREE.Group();
-  box(.35,2,.35,materials.wood,0,1,0,g);
-  const crown=new THREE.Mesh(
-   new THREE.SphereGeometry(1.5,12,10),materials.leaf);
+  box(.35,2,.35,0x79502d,0,1,0,g);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,12,10),mat(0x287a3b));
   crown.position.y=3;crown.castShadow=true;g.add(crown);
   g.position.set(x,0,z);scene.add(g);trees.push(g);
  }
 }
 
-// المباني: النوافذ واللافتات تتحرك مع المبنى
+// المباني والنوافذ واللافتات ضمن مجموعة واحدة
 const buildings=[];
 const wallColors=[0xe1d0b2,0xd8d4c7,0xc7b69b,0xf0e4d1,0xb8c7c4];
 
 for(let z=-390;z<25;z+=22){
  for(const side of [-1,1]){
   const g=new THREE.Group();
-  const w=6+Math.random()*5;
-  const h=8+Math.random()*12;
-  const d=8+Math.random()*5;
+  const w=6+Math.random()*5,h=8+Math.random()*12,d=8+Math.random()*5;
   const x=side*(25+Math.random()*3);
-  const color=wallColors[Math.floor(Math.random()*wallColors.length)];
-
-  box(w,h,d,material(color),0,h/2,0,g);
-
-  const windowMat=material(0x527b91,.35);
+  box(w,h,d,wallColors[Math.floor(Math.random()*wallColors.length)],0,h/2,0,g);
   for(let yy=2;yy<h-1;yy+=2.8){
-   for(let xx=-w/2+1;xx<w/2;xx+=2){
-    box(.85,1.1,.09,windowMat,xx,yy,d/2+.06,g);
-   }
+   for(let xx=-w/2+1;xx<w/2;xx+=2)
+    box(.85,1.1,.09,0x527b91,xx,yy,d/2+.06,g);
   }
-
   if(Math.random()>.4){
-   box(w*.75,.8,.12,material(0x286c83),0,.65,d/2+.12,g);
-   box(w*.65,.12,.14,material(0xf0c64c),0,1.2,d/2+.15,g);
+   box(w*.75,.8,.12,0x286c83,0,.65,d/2+.12,g);
+   box(w*.65,.12,.14,0xf0c64c,0,1.2,d/2+.15,g);
   }
-
-  g.position.set(x,0,z);
-  scene.add(g);buildings.push(g);
+  g.position.set(x,0,z);scene.add(g);buildings.push(g);
  }
 }
 
-// سيارات المرور المؤقتة
+// سيارات المرور
 function makeTrafficCar(color){
  const g=new THREE.Group();
- const body=box(1.85,.65,4.1,material(color),0,.75,0,g);
- box(1.6,.8,1.9,material(0x183447,.35),0,1.4,-.1,g);
-
+ box(1.85,.65,4.1,color,0,.75,0,g);
+ box(1.6,.8,1.9,0x183447,0,1.4,-.1,g);
  for(const x of [-1,1]){
   for(const z of [-1.3,1.3]){
-   const wheel=new THREE.Mesh(
-    new THREE.CylinderGeometry(.38,.38,.22,16),
-    material(0x101010));
-   wheel.rotation.z=Math.PI/2;
-   wheel.position.set(x,.4,z);g.add(wheel);
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,16),mat(0x101010));
+   wheel.rotation.z=Math.PI/2;wheel.position.set(x,.4,z);g.add(wheel);
   }
  }
  return g;
 }
-
+const traffic=[],sameDirection=[];
 const carColors=[0xe7e7e7,0xc92c27,0x222b38,0xd6b33b,0x287a57];
-const traffic=[];
-const sameDirection=[];
-
-function addTraffic(x,z){
- const c=makeTrafficCar(carColors[Math.floor(Math.random()*carColors.length)]);
- c.position.set(x,0,z);
- c.rotation.y=Math.PI;
- scene.add(c);
- traffic.push({car:c,speed:12+Math.random()*8});
-}
 
 for(let i=0;i<10;i++){
- addTraffic(i%2===0?-5:-13,-45-i*35);
+ const c=makeTrafficCar(carColors[i%carColors.length]);
+ c.position.set(i%2===0?-5:-13,-45-i*35,0);
+ c.rotation.y=Math.PI;scene.add(c);
+ traffic.push({car:c,speed:12+Math.random()*8});
 }
-
 for(let i=0;i<5;i++){
  const c=makeTrafficCar(carColors[i%carColors.length]);
  c.position.set(i%2===0?5:13,0,-75-i*70);
- scene.add(c);
- sameDirection.push({car:c,speed:10+Math.random()*8});
+ scene.add(c);sameDirection.push({car:c,speed:10+Math.random()*8});
 }
 
-// سيارة اللاعب: نستخدم ملف GLB الحقيقي
+// سيارة اللاعب وموديلها
 const car=new THREE.Group();
 scene.add(car);
 car.position.set(9,0,7);
 
+let speed=0,steer=0,gas=false,brake=false;
 let carReady=false;
-let modelLength=4.4;
-let collisionCooldown=0;
+let cameraMode=0;
+let last=performance.now();
+let running=false;
+let collisionTimer=0;
+let plateTexture=null;
 
-function loadAudi(){
- const loader=new GLTFLoader();
- loader.load(
-  './2027_audi_rs5_avant.glb',
-  gltf=>{
+function createPlateTexture(text){
+ const canvas=document.createElement('canvas');
+ canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#f5f5f5';ctx.fillRect(0,0,512,128);
+ ctx.strokeStyle='#111';ctx.lineWidth=10;ctx.strokeRect(5,5,502,118);
+ ctx.fillStyle='#111';ctx.font='bold 54px Arial';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(text,256,65);
+ return new THREE.CanvasTexture(canvas);
+}
+
+function applyCarColor(model,color){
+ const skip=/glass|window|tire|tyre|rubber|wheel|chrome|light|lamp/i;
+ model.traverse(o=>{
+  if(!o.isMesh)return;
+  const materials=Array.isArray(o.material)?o.material:[o.material];
+  materials.forEach(m=>{
+   if(!m)return;
+   const name=(m.name||'').toLowerCase();
+   if(skip.test(name)||m.transparent)return;
+   const clone=m.clone();
+   if(clone.color)clone.color.set(color);
+   if(Array.isArray(o.material)){
+    const index=o.material.indexOf(m);
+    o.material[index]=clone;
+   }else o.material=clone;
+  });
+ });
+}
+
+function addPlate(text){
+ const texture=createPlateTexture(text);
+ const plate=new THREE.Mesh(
+  new THREE.PlaneGeometry(1.15,.29),
+  new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide})
+ );
+ plate.position.set(0,.55,-2.25);
+ car.add(plate);
+}
+
+function loadSelectedCar(){
+ return new Promise((resolve,reject)=>{
+  const choice=document.getElementById('carChoice').value;
+  const path=choice==='peugeot'
+   ?'./2000_peugeot_206.glb'
+   :'./2027_audi_rs5_avant.glb';
+
+  const color=document.getElementById('customColor').value;
+  const plateText=document.getElementById('plate').textContent;
+
+  new GLTFLoader().load(path,gltf=>{
    const model=gltf.scene;
    model.updateMatrixWorld(true);
-
    const bounds=new THREE.Box3().setFromObject(model);
    const size=bounds.getSize(new THREE.Vector3());
    const center=bounds.getCenter(new THREE.Vector3());
 
-   // ضبط حجم الموديل تلقائياً إلى طول يقارب 4.4 متر
-   const scale=4.4/Math.max(size.z,size.x);
+   const scale=4.3/Math.max(size.x,size.z);
    model.scale.setScalar(scale);
-
-   // وضع مركز السيارة في منتصف المجموعة وجعل العجلات على الأرض
    model.position.set(
     -center.x*scale,
     -bounds.min.y*scale,
     -center.z*scale
    );
-
-   // أغلب موديلات GLB تتجه إلى +Z؛ نعكسها لتسير نحو -Z
    model.rotation.y=Math.PI;
 
    model.traverse(o=>{
-    if(o.isMesh){
-     o.castShadow=true;
-     o.receiveShadow=true;
-    }
+    if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
    });
 
+   applyCarColor(model,color);
    car.add(model);
+   addPlate(plateText);
    carReady=true;
-   document.getElementById('loading').style.display='none';
-  },
-  xhr=>{
+   resolve();
+  },xhr=>{
    if(xhr.total){
-    const percent=Math.round(xhr.loaded/xhr.total*100);
-    document.querySelector('#loading div:nth-child(2)').textContent=
-     'تحميل السيارة: '+percent+'%';
+    document.getElementById('loadingText').textContent=
+     'تحميل السيارة '+Math.round(xhr.loaded/xhr.total*100)+'%';
    }
-  },
-  error=>{
-   console.error('Audi GLB loading error:',error);
-   document.querySelector('#loading div:nth-child(2)').textContent=
-    'تعذر تحميل السيارة. تحقق من اسم الملف.';
-   document.querySelector('#loading small').textContent=
-    'تأكد أن ملف GLB بجانب index.html';
-  }
- );
+  },reject);
+ });
 }
-loadAudi();
 
-// التحكم
+// بدء اللعبة
+document.getElementById('start').addEventListener('click',async()=>{
+ const area=document.getElementById('area').value.trim();
+ if(!area){
+  document.getElementById('menuStatus').textContent='اكتب اسم المنطقة أولاً.';
+  return;
+ }
+ const btn=document.getElementById('start');
+ btn.disabled=true;
+ document.getElementById('menuStatus').textContent='';
+ document.getElementById('loading').style.display='flex';
+
+ try{
+  await loadSelectedCar();
+  const selected=wilayas.find(w=>w[0]===wilayaSelect.value);
+  document.getElementById('locationHud').textContent=
+   '📍 '+selected[1]+' - '+area;
+  document.getElementById('menu').style.display='none';
+  document.getElementById('loading').style.display='none';
+  document.getElementById('hud').style.display='block';
+  document.getElementById('locationHud').style.display='block';
+  document.getElementById('controls').style.display='flex';
+  document.getElementById('cameraBtn').style.display='flex';
+  document.getElementById('cameraLabel').style.display='block';
+  running=true;
+  last=performance.now();
+  requestAnimationFrame(animate);
+ }catch(error){
+  console.error(error);
+  document.getElementById('loading').style.display='none';
+  document.getElementById('menuStatus').textContent=
+   'لم يتم العثور على ملف السيارة. تأكد من رفع ملف GLB إلى GitHub.';
+  btn.disabled=false;
+ }
+});
+
+// أزرار القيادة
 const pressed={left:false,right:false};
-let gas=false,brake=false,speed=0,steer=0;
-
 function bind(id,down,up){
  const b=document.getElementById(id);
  b.addEventListener('pointerdown',e=>{
   e.preventDefault();b.setPointerCapture(e.pointerId);down();
  });
- for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
   b.addEventListener(ev,e=>{e.preventDefault();up();});
- }
+ });
 }
 bind('left',()=>pressed.left=true,()=>pressed.left=false);
 bind('right',()=>pressed.right=true,()=>pressed.right=false);
@@ -347,36 +516,25 @@ window.addEventListener('keyup',e=>{
  if(e.key==='ArrowDown')brake=false;
 });
 
-// الكاميرات
-let cameraMode=0;
-const cameraNames=[
- 'كاميرا خلف السيارة',
- 'كاميرا داخل السيارة',
- 'كاميرا خلفية قريبة'
-];
-
+// تبديل الكاميرا
+const cameraNames=['كاميرا خلف السيارة','كاميرا داخل السيارة','كاميرا خلفية قريبة'];
 document.getElementById('cameraBtn').onclick=()=>{
  cameraMode=(cameraMode+1)%3;
  document.getElementById('cameraLabel').textContent=cameraNames[cameraMode];
 };
 
-// فحص التصادم بين سيارة اللاعب والسيارات التي في نفس الاتجاه
+// كشف الاصطدام
 function checkCollision(){
- for(const t of sameDirection){
+ for(const t of [...traffic,...sameDirection]){
   const dx=Math.abs(car.position.x-t.car.position.x);
   const dz=Math.abs(car.position.z-t.car.position.z);
-  if(dx<2.15 && dz<4.1)return true;
+  if(dx<2.2&&dz<4.2)return true;
  }
  return false;
 }
 
-const message=document.getElementById('message');
-let messageTimer=0;
-
-// تحديث اللعبة
-let last=performance.now();
-
 function animate(now){
+ if(!running)return;
  requestAnimationFrame(animate);
  const dt=Math.min((now-last)/1000,.04);
  last=now;
@@ -392,33 +550,23 @@ function animate(now){
  car.position.x=THREE.MathUtils.clamp(
   car.position.x+steer*speed*.045*dt,3,15
  );
+ car.rotation.y=-steer*.12;
 
- // منع المرور داخل سيارة أخرى
  if(checkCollision()){
   car.position.x=oldX;
   speed=0;
-  collisionCooldown=1.2;
-  message.style.display='block';
-  messageTimer=1.2;
+  collisionTimer=1.2;
+  document.getElementById('message').style.display='block';
+ }
+ if(collisionTimer>0){
+  collisionTimer-=dt;
+  if(collisionTimer<=0)document.getElementById('message').style.display='none';
  }
 
- if(collisionCooldown>0)collisionCooldown-=dt;
- if(messageTimer>0){
-  messageTimer-=dt;
-  if(messageTimer<=0)message.style.display='none';
- }
-
- car.rotation.y=-steer*.12;
-
- // سيارات الاتجاه المعاكس
  for(const t of traffic){
   t.car.position.z+=(speed*.7+t.speed)*dt;
-  if(t.car.position.z>25){
-   t.car.position.z=-400-Math.random()*30;
-  }
+  if(t.car.position.z>25)t.car.position.z=-400-Math.random()*30;
  }
-
- // سيارات نفس الاتجاه
  for(const t of sameDirection){
   t.car.position.z+=(speed-t.speed)*dt;
   if(t.car.position.z>25)t.car.position.z=-400-Math.random()*30;
@@ -426,58 +574,45 @@ function animate(now){
  }
 
  const move=speed*dt;
-
- // تحريك المباني كاملة
  for(const b of buildings){
   b.position.z+=move;
   if(b.position.z>25)b.position.z-=420;
  }
-
- // تحريك الأشجار
  for(const t of trees){
   t.position.z+=move;
   if(t.position.z>25)t.position.z-=420;
  }
-
- // تحريك أعمدة الإنارة
  for(const l of lamps){
   l.position.z+=move;
   if(l.position.z>25)l.position.z-=420;
  }
-
- // تحريك خطوط الطريق
  for(const d of dashes){
   d.position.z+=move;
   if(d.position.z>25)d.position.z-=420;
  }
 
- // الكاميرات
  if(cameraMode===0){
   camera.position.set(car.position.x,3.8,12);
   camera.lookAt(car.position.x,1,-12);
- }
- else if(cameraMode===1){
-  camera.position.set(car.position.x,1.45,5.1);
-  camera.lookAt(car.position.x,1.4,-35);
- }
- else{
+ }else if(cameraMode===1){
+  camera.position.set(car.position.x,1.5,5.1);
+  camera.lookAt(car.position.x,1.5,-35);
+ }else{
   camera.position.set(car.position.x,2.5,9.5);
   camera.lookAt(car.position.x,1,-12);
  }
 
  document.getElementById('speed').textContent=
   'السرعة: '+Math.round(speed*3.6)+' كم/س';
-
  renderer.render(scene,camera);
 }
-
-requestAnimationFrame(animate);
 
 window.addEventListener('resize',()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+renderer.render(scene,camera);
 </script>
 </body>
 </html>
